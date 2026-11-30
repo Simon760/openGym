@@ -1256,4 +1256,6 @@ export default {
   'Targets before a date': 'Objectif avant une date',
   'The day you changed your target, and what it was until then. Every day before it is judged against these; that day and after keep the current ones.': 'Le jour où tu as changé ton objectif, et ce qu’il était jusque-là. Chaque jour d’avant est jugé avec ces valeurs ; ce jour-là et la suite gardent l’objectif actuel.',
   'Changed on': 'Changé le',
+  'Yesterday': 'Hier',
+  'After midnight, it goes on yesterday — tap Today to change it.': 'Après minuit, elle va sur hier — touche « Aujourd’hui » pour changer.',
 }

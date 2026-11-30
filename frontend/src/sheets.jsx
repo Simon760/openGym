@@ -2857,7 +2857,7 @@ function LogPastSheet({ close, routineId }) {
   // sheet asks only what is still open — which day, and whether it opened with a warm-up.
   const only = routineId === undefined ? null : (st.routines || []).find(r => r.id === routineId) || null
   const preset = routineId !== undefined
-  const days = Array.from({ length: 8 }, (_, i) => isoOf(new Date(Date.now() - i * 86400000)))
+  const days = Array.from({ length: 8 }, (_, i) => { const x = new Date(); x.setDate(x.getDate() - i); return isoOf(x) })
   const taken = new Set((st.workouts || []).map(w => w.d))
   const planned = effectiveRoutine(st, d)
   // The routines of the programme that was running on the day being written up — last week's
@@ -2952,8 +2952,12 @@ const recoveryLabel = h => (h < 48 ? t('{0} h', h) : t('{0} days', fmtNum(Math.r
 function ActivitySheet({ close, d: given }) {
   const st = useStore(s => s.S)
   const today = todayISO()
-  const days = Array.from({ length: 8 }, (_, i) => isoOf(new Date(Date.now() - i * 86400000)))
-  const [d, setD] = useState(given && given <= today && days.includes(given) ? given : today)
+  const days = Array.from({ length: 8 }, (_, i) => { const x = new Date(); x.setDate(x.getDate() - i); return isoOf(x) })
+  // In the small hours with nothing logged since midnight, the evening being written up is
+  // yesterday's — the same rule as the recap (digestDay). Opening on the new day put a late
+  // padel match on the wrong date, or sent you hunting for yesterday among dated chips.
+  const [d, setD] = useState(given && given <= today && days.includes(given) ? given : digestDay(st))
+  const lateDefault = !given && d !== today
   // What you logged last time for a sport is what you will most likely log again.
   const lastOf = id => {
     const ws = st.workouts || []
@@ -3009,9 +3013,11 @@ function ActivitySheet({ close, d: given }) {
     </div>
     <h4 className="sec">{t('Which day')}</h4>
     <div className="chips">
-      {days.map(x => <button key={x} className={'chip nocap' + (x === d ? ' on' : '')} onClick={() => setD(x)}>
-        {x === today ? t('Today') : fmtDate(x, true)}</button>)}
+      {days.map((x, i) => <button key={x} className={'chip nocap' + (x === d ? ' on' : '')} onClick={() => setD(x)}>
+        {x === today ? t('Today') : i === 1 ? t('Yesterday') : fmtDate(x, true)}</button>)}
     </div>
+    {lateDefault && d === days[1] && <div className="dim small" style={{ margin: '6px 2px 0' }}>
+      {t('After midnight, it goes on yesterday — tap Today to change it.')}</div>}
     <h4 className="sec">{t('Activity')}</h4>
     <div className="chips" style={{ flexWrap: 'wrap', overflow: 'visible' }}>
       {SPORT_IDS.map(x => <button key={x} className={'chip nocap' + (x === id ? ' on' : '')} onClick={() => pick(x)}>

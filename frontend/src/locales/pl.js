@@ -1264,4 +1264,6 @@ export default {
   'Targets before a date': 'Targets before a date',
   'The day you changed your target, and what it was until then. Every day before it is judged against these; that day and after keep the current ones.': 'The day you changed your target, and what it was until then. Every day before it is judged against these; that day and after keep the current ones.',
   'Changed on': 'Changed on',
+  'Yesterday': 'Yesterday',
+  'After midnight, it goes on yesterday — tap Today to change it.': 'After midnight, it goes on yesterday — tap Today to change it.',
 }
