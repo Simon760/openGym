@@ -5,7 +5,8 @@ const CACHE = 'opengym-rt-v1'
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    // Only this app's own: behind RTM Hub, the other apps' caches live at the same origin.
+    Promise.all(keys.filter(k => k.startsWith('opengym-') && k !== CACHE).map(k => caches.delete(k)))
   ).then(() => self.clients.claim()))
 })
 self.addEventListener('push', e => {

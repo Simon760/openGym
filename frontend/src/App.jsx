@@ -16,6 +16,8 @@ import Import from './views/Import.jsx'
 import Toast from './components/Toast.jsx'
 import RestTimer from './components/RestTimer.jsx'
 import Login from './views/Login.jsx'
+import HubOpening from './views/HubOpening.jsx'
+import { HUB } from './lib/hub.js'
 import Home from './views/Home.jsx'
 import Plan from './views/Plan.jsx'
 import RoutineEdit from './views/RoutineEdit.jsx'
@@ -39,7 +41,7 @@ function applyPrefs(theme, accent) {
 function Shell() {
   const navigate = useNavigate()
   const loc = useLocation()
-  const { S, user, ready } = useStore()
+  const { S, user, ready, hub } = useStore()
   const isGuest = useStore(s => s.isGuest())
   const langV = useLang()   // re-renders the whole shell when the language (pack) changes
   useEffect(() => { setNav(navigate) }, [navigate])
@@ -66,8 +68,9 @@ function Shell() {
     }
   }, [!!S.active, S.sound])
 
-  const authed = user || isGuest
-  if (!ready && !authed) return (
+  // Behind the hub, the copy on this device may be someone else's until boot has said otherwise.
+  const authed = HUB ? user && !hub : user || isGuest
+  if (!ready && (HUB || !authed)) return (
     <div id="app">
       <div style={{ paddingTop: '44vh', display: 'flex', justifyContent: 'center', fontSize: 34, color: 'var(--label-3)' }}>
         <Icon name="dumbbell" />
@@ -81,7 +84,7 @@ function Shell() {
           re-mounts the boundary, so the tab bar is always a way out */}
       <div id="app" className="vfade" key={loc.pathname}>
         <ErrorBoundary>
-          {!authed ? <Login /> : (
+          {!authed ? (HUB ? <HubOpening /> : <Login />) : (
             <Routes>
               <Route path="/home" element={<Home />} />
               <Route path="/plan" element={<Plan />} />

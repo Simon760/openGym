@@ -1266,4 +1266,7 @@ export default {
   'Changed on': 'Changed on',
   'Yesterday': 'Yesterday',
   'After midnight, it goes on yesterday — tap Today to change it.': 'After midnight, it goes on yesterday — tap Today to change it.',
+  'BodyEvolve now opens from RTM Hub.': 'BodyEvolve otwiera się teraz z RTM Hub.',
+  'Your data is not answering right now. Nothing is lost.': 'Twoje dane chwilowo nie odpowiadają. Nic nie przepadło.',
+  'Try again': 'Spróbuj ponownie'
 }

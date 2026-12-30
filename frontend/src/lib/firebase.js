@@ -106,6 +106,12 @@ export async function sendReset(email) {
   await m.auth.sendPasswordResetEmail(m.authRef, email.trim())
 }
 
+/** The hub vouches for this person: the token names the account, no password involved. */
+export async function signInWithHub(token) {
+  const m = await load()
+  await m.auth.signInWithCustomToken(m.authRef, token)
+}
+
 export async function signOutAccount() {
   const m = await load()
   await m.auth.signOut(m.authRef)

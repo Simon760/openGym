@@ -1266,4 +1266,7 @@ export default {
   'Changed on': 'Changed on',
   'Yesterday': 'Yesterday',
   'After midnight, it goes on yesterday — tap Today to change it.': 'After midnight, it goes on yesterday — tap Today to change it.',
+  'BodyEvolve now opens from RTM Hub.': '이제 BodyEvolve는 RTM Hub에서 열립니다.',
+  'Your data is not answering right now. Nothing is lost.': '지금은 데이터에 연결할 수 없습니다. 사라진 것은 없습니다.',
+  'Try again': '다시 시도'
 }

@@ -20,8 +20,21 @@ const BUILD = { v: version, sha, at: new Date().toISOString().slice(0, 16).repla
 const backend = process.env.API_TARGET || 'http://127.0.0.1:3000'
 const media = process.env.MEDIA_TARGET || 'http://127.0.0.1:8888'
 
+/**
+ * The hub build sits in a folder of RTM Hub, whose sign-in page is outside that folder. Left at
+ * "./", the installed app would be thrown out to the browser every time a session ends.
+ */
+const hubManifest = {
+  name: 'hub-manifest',
+  apply: 'build',
+  generateBundle() {
+    const manifest = JSON.parse(readFileSync(new URL('./public/manifest.json', import.meta.url)))
+    this.emitFile({ type: 'asset', fileName: 'manifest.json', source: JSON.stringify({ ...manifest, scope: '/' }, null, 2) })
+  }
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), process.env.VITE_HUB === '1' && hubManifest],
   base: './',
   server: {
     proxy: {

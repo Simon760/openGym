@@ -3,7 +3,8 @@ import { api } from '../lib/api.js'
 import { localTZ } from '../lib/format.js'
 import { registerCustom } from '../lib/exercises.js'
 import { DEMO, DEMO_SEEDED, SOLO } from '../lib/demo.js'
-import { FIREBASE, onAccount, cloudPull, cloudPush, signOutAccount } from '../lib/firebase.js'
+import { FIREBASE, onAccount, cloudPull, cloudPush, signInWithHub, signOutAccount } from '../lib/firebase.js'
+import { HUB, hubSession } from '../lib/hub.js'
 import { MOBILE, nativeLoad, nativeSave, syncReminder } from '../lib/mobile.js'
 import { hydrate } from '../lib/hydrate.js'
 
@@ -124,6 +125,7 @@ export const useStore = create((set, get) => {
     S: (() => { const s = loadState(); registerCustom(s.customEx); return s })(),
     user: (() => { try { return JSON.parse(localStorage.getItem('gym_user')) || null } catch { return null } })(),
     ready: false,
+    hub: null,   // hub build only: why it could not open — 'down' | 'outside'
 
     // Mutate a draft of S via producer fn, then persist + schedule sync.
     update(mut, push = true) {
@@ -174,7 +176,48 @@ export const useStore = create((set, get) => {
         if (FIREBASE) await signOutAccount()
         else await api('/api/logout', { method: 'POST', body: '{}' })
       } catch (e) { /* */ }
+      if (HUB) {
+        // One account for every app, so leaving means leaving the hub. What could not be sent
+        // stays on this device, and goes out the next time this person comes back to it.
+        if (localStorage.getItem('gym_dirty') !== '1') clearLocalSession()
+        location.assign('/deconnexion')
+        return
+      }
       clearLocalSession()
+    },
+
+    // Hub build: find out who opened the app before showing anything that is on this device.
+    async bootHub() {
+      set({ hub: null, ready: false })
+      const kept = get().user && localStorage.getItem(KEY) ? get().user.uid : null
+      const s = await hubSession()
+      if (s.why === 'leaving') return
+      if (s.why === 'denied') {
+        if (localStorage.getItem('gym_dirty') !== '1') clearLocalSession()
+        location.replace('/')
+        return
+      }
+      if (s.why === 'outside') { set({ hub: 'outside', ready: true }); return }
+      const me = s.ok && { uid: s.espace, name: s.nom, email: s.email }
+      // This person's own copy is here: open on it, network or not, and catch up behind.
+      if (kept && (!s.ok || kept === s.espace)) {
+        try { if (s.ok) { await signInWithHub(s.jeton); get().setUser(me) } } catch (e) { /* offline — keep local */ }
+        set({ ready: true })
+        await get().pullState()
+        return
+      }
+      // Nothing of theirs here yet. Read their data BEFORE letting them in: opening empty after a
+      // failed read would look like a loss, and the first thing typed would make it a real one.
+      try {
+        if (!s.ok) throw new Error('hub unreachable')
+        clearLocalSession()
+        localStorage.removeItem('gym_rest')
+        await signInWithHub(s.jeton)
+        const state = await cloudPull(s.espace)
+        if (state) persist(adopt(state), false)
+        get().setUser(me)
+      } catch (e) { set({ hub: 'down' }) }
+      set({ ready: true })
     },
 
     // "Sign out everywhere": the server bumps this profile's session version, which kills every
@@ -198,6 +241,7 @@ export const useStore = create((set, get) => {
 
     // Boot: ask the server who we are, then pull.
     async boot() {
+      if (HUB) return get().bootHub()
       // Mobile build: no backend either — restore from the file mirror (the durable copy;
       // localStorage may have been evicted since the last run) and go straight in.
       if (MOBILE) {
