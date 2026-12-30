@@ -643,12 +643,15 @@ export default function Stats() {
       <Heatmap S={S} onDay={iso => { const ws = S.workouts.filter(w => w.d === iso); if (ws.length === 1) workoutDetailSheet(ws[0]); else if (ws.length) calendarSheet(iso) }} />
     </div>
 
-    {S.workouts.length > 0 && <RecoveryCard S={S} />}
-    {S.workouts.length > 0 && <MuscleBalance S={S} />}
-    {anyEffort && <EffortCard S={S} />}
-    <NutritionCard S={S} />
-    <EnergyCard S={S} />
-    <SleepCard S={S} />
+    {/* Two columns of cards on a computer (index.css, .dash), one under the other on a phone. */}
+    <div className="dash">
+      {S.workouts.length > 0 && <RecoveryCard S={S} />}
+      {S.workouts.length > 0 && <MuscleBalance S={S} />}
+      {anyEffort && <EffortCard S={S} />}
+      <NutritionCard S={S} />
+      <EnergyCard S={S} />
+      <SleepCard S={S} />
+    </div>
 
     <div className="cols">
       <div className="card">

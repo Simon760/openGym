@@ -118,7 +118,7 @@ export default function Home() {
   // way at all to say "not that today". This is the tenth time.
   const canRePlan = !dayW && !S.active
 
-  return <div className="narrow">
+  return <div className="narrow dash">
     <div className="hdr">
       <div><h1>{user ? t('Hi {0}', user.name) : APP_NAME}</h1><div className="sub">{selDate.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}
         {!isToday && <button className="tag acc" style={{ marginLeft: 8, border: 0 }} onClick={() => setSel(todayISO())}>{t('Today')}</button>}</div></div>

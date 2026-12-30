@@ -10,6 +10,7 @@ import { useWakeLock } from './lib/wakelock.js'
 import { wakeAudio } from './lib/sound.js'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
+import SideNav from './components/SideNav.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Modals from './components/Modals.jsx'
 import Import from './views/Import.jsx'
@@ -107,6 +108,7 @@ function Shell() {
         </ErrorBoundary>
       </div>
       <TabBar />
+      <SideNav />
       <RestTimer />
       <Modals />
       <Toast />

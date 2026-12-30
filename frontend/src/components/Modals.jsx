@@ -121,6 +121,19 @@ export default function Modals() {
   // Sheets sit on top of the on-screen keyboard rather than under it — see lib/keyboard.js.
   useEffect(() => (sheets.length ? watchKeyboard() : undefined), [sheets.length > 0])
 
+  // On a computer, Escape does what waving a sheet away does on a phone — saving what was typed
+  // included (useSaveOnDismiss) — to the sheet on top, and only that one.
+  useEffect(() => {
+    if (!sheets.length) return
+    const onKey = e => {
+      if (e.key !== 'Escape') return
+      const top = useUI.getState().sheets.slice(-1)[0]
+      if (top && !top.locked) { e.preventDefault(); useUI.getState().dismissSheet(top.id) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [sheets.length > 0])
+
   if (!sheets.length) return null
   return (
     <div id="modal-root" className="open">
